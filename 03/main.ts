@@ -2,9 +2,10 @@ import fs from 'node:fs';
 
 let grid = fs.readFileSync('input.txt', 'utf8')
     .split("\n")
-    .map(n => n.split(""))
+    .map(n => n.split(''))
 
-let maxWidth: number = grid[0].length
+// Because it is confirmed that grid has an yPos and xPos
+let maxWidth: number = grid[0]!.length
 let maxIndex = maxWidth - 1
 
 let squares = 0
@@ -84,7 +85,9 @@ function returnChar(xPos: number, yPos: number): string {
     if (xPos > maxIndex || yPos > maxIndex) {
         return '.'
     }
-    return grid[yPos][xPos]
+
+    // Because it is confirmed that grid has an yPos and xPos
+    return grid[yPos]![xPos]!
 }
 
 

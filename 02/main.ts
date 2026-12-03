@@ -37,7 +37,8 @@ function calculateDistance(instructions: PathScoreKey[]) : number {
     let distance = 0;
     let i = 0
     while (i < instructions.length) {
-        let currentChar: keyof typeof pathScores = instructions[i]
+        // instructions[i] will always exist, otherwise, this loop wont run
+        let currentChar: keyof typeof pathScores = instructions[i]!
         if (i == 0) {
             if (currentChar == 'r') {
                 distance += 6
@@ -49,7 +50,8 @@ function calculateDistance(instructions: PathScoreKey[]) : number {
             continue;
         }
 
-        let prevChar: keyof typeof pathScores = instructions[i - 1]
+        // At this point, i > 0
+        let prevChar: keyof typeof pathScores = instructions[i - 1]!
         if (currentChar == prevChar) {
             distance += 6;
             i++
