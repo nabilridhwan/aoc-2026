@@ -28,9 +28,23 @@ function splitArrayWithMinN(a, size){
     return masterArr
 }
 
-
-// e.g.
 // Check for each 2d array
+/*
+    Takes a 2d array of characters:
+    [a,b,c]
+    [?,b,c]
+    [a,?,c]
+    [a,b,c]
+
+    and checks the column by:
+    Pushing in to a new array (basically transforming the matrix from 3x4 to 4x3
+    Resulting in:
+    [a, ?, a, a]
+    [b, b, ?, b]
+    [c, c, c, c]
+
+    And takes each of the array and filter out all '?' and creates a set, removing duplicate letters. If there is more than 1 letter left in the set, that means there's a conflict
+ */
 function checkIfConflict(masterArr: Array<Array<string>>) {
     const maxLen = masterArr.length
     let arr = []
@@ -53,6 +67,7 @@ function checkIfConflict(masterArr: Array<Array<string>>) {
     return hasConflict
 }
 
+
 let part1sum = 0
 for(let i = 0; i < input.length; i++){
     let line = input[i]
@@ -60,7 +75,7 @@ for(let i = 0; i < input.length; i++){
         part1sumsum += 1
         continue;
     }
-    for(let searchSize = 1; searchSize < line?.length*2; searchSize++){
+    for(let searchSize = 1; searchSize <= line?.length; searchSize++){
         let masterArr = splitArrayWithMinN(line, searchSize)
         let hasConflict = checkIfConflict(masterArr)
         if (!hasConflict) {
@@ -70,14 +85,11 @@ for(let i = 0; i < input.length; i++){
     }
 }
 
-let part2input =input.flat()
+let part2input = input.flat()
 let part2sum = 0
 let line = part2input
-if (line?.length === 1) {
-    part2sum += 1
-}
 
-for (let searchSize = 1; searchSize < line?.length * 2; searchSize++) {
+for (let searchSize = 1; searchSize <= line?.length; searchSize++) {
     let masterArr = splitArrayWithMinN(line, searchSize)
     let hasConflict = checkIfConflict(masterArr)
     if (!hasConflict) {
