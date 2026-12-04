@@ -66,8 +66,15 @@ function checkRotationIsSquare(xPos: number, yPos: number, searchWidth: number) 
     return numOfSquares
 }
 
-// Creates a bounding box based on x and y with searchWidth and if all is '#', then it's a square
-function checkIfSquare(xPos: number, yPos: number, searchWidth: number) {
+/**
+ * Takes the position of x and y and calculates the other two points based on searchWidth and checks if all 4 points are squares
+ * A square is defined if all 4 points of the square is a '#'
+ * @param xPos - position x
+ * @param yPos - position y
+ * @param searchWidth - searchWidth or otherwise length/height of the square
+ * @returns {boolean} - true if it's a square. false if not
+ */
+function checkIfSquare(xPos: number, yPos: number, searchWidth: number): boolean {
 
     // Skip out of bounds items (return false)
     if(xPos + searchWidth >= maxWidth || yPos + searchWidth >= maxWidth) {return false;}
@@ -80,7 +87,12 @@ function checkIfSquare(xPos: number, yPos: number, searchWidth: number) {
     return startPoint === "#" && topRight === '#' && bottomLeft === '#' && bottomRight === '#'
 }
 
-// Returns char at x and y
+/**
+ * Returns character at position of x (xPos) and y (yPos)
+ * @param xPos
+ * @param yPos
+ * @returns {string} - character at that position. Either '#' or '.'
+ */
 function returnChar(xPos: number, yPos: number): string {
     if (xPos > maxIndex || yPos > maxIndex) {
         return '.'

@@ -11,6 +11,14 @@ let pathScores = {
 }
 
 type PathScoreKey = keyof typeof pathScores
+
+/**
+ * Rearranges instructions to maximize the scores (Part 2).
+ * It does this by:
+ * - Extracting the unique letters of the instructions
+ * - Sort the unique letters with the least scoring front and most scoring back (i.e. r -> v)
+ * @param instructions
+ */
 function rearrangeInstructions(instructions: PathScoreKey[]): PathScoreKey[] {
     let uniqueLetters = [...new Set(instructions)]
     const letterCount: Record<string, number> = {};
