@@ -8,14 +8,14 @@ let input = fs.readFileSync('input.txt', 'utf8').trim().split(" ")
  * @param array
  * @param n
  */
-function cumulativeCartesianProduct(array: Array<string>, n: number): string[][] {
+function cumulativeCartesianProduct<T>(array: Array<T>, n: number): T[][] {
     if (n <= 1) {
         return array.map(a => [a])
     }
 
-    const a: string[][] = cumulativeCartesianProduct(array, n - 1)
+    const a: T[][] = cumulativeCartesianProduct(array, n - 1)
 
-    const newArr: string[][] = [];
+    const newArr: T[][] = [];
     // The reason for the skipIndex is because the function already concats sequences from n=1 and n=2
     // When n=3, it loops through the whole n=1 and n=2 array.
     // So we skip the index by using geometric summation series formula to find what is the index when n=3
@@ -25,7 +25,7 @@ function cumulativeCartesianProduct(array: Array<string>, n: number): string[][]
             const firstElem = array[i]!
             const secondElem = a[j]!
             const p = [firstElem, secondElem].flat()
-            newArr.push(p)
+            newArr.push(p as T[])
         }
     }
     return a.concat(newArr)
@@ -98,7 +98,6 @@ function processSingularInstruction(number: number, instruction: string) {
 
     throw new Error("Unknown instruction")
 }
-
 
 const instructionSequences = cumulativeCartesianProduct(input, 3)
 // Part 1
