@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import Graph from "./graph.ts";
+import Cache from "./cache.ts";
 
 let input: [string, string[]][] = fs.readFileSync('input.txt', 'utf8')
     .trim()
@@ -9,60 +11,16 @@ let input: [string, string[]][] = fs.readFileSync('input.txt', 'utf8')
 const allIds = input.flat(2)
 const uniqueIds = [...new Set(allIds)]
 
-
-class Graph {
-    private representation: Record<string, string[]> = {}
-
-    public addVertex(item: string) {
-        // check if representation already has it
-        if (this.representation[item]) {
-        }
-
-        this.representation[item] = []
-    }
-
-    public getEdgesOfVertex(item: string): string[] {
-        if (!this.representation[item]) {
-            this.addVertex(item)
-        }
-
-        return this.representation[item] || []
-    }
-
-    public addEdges(item1: string, item2: string) {
-
-        if (this.getEdgesOfVertex(item2).indexOf(item1) == -1) {
-            // Add the item into the vertex
-            this.representation[item2]!.push(item1)
-        }
-
-        if (this.getEdgesOfVertex(item1).indexOf(item2) == -1) {
-            // Add the item into the vertex
-            this.representation[item1]!.push(item2)
-        }
-
-    }
-
-    public getRepresentation() {
-        return this.representation
-    }
-
-    public getNumberOfEdges(item: string) {
-        return this.getEdgesOfVertex(item).length
-    }
-
-}
-
-let g = new Graph()
+let graph = new Graph<string>()
 
 allIds.forEach(id => {
-    g.addVertex(id)
+    graph.addNode(id)
 })
 
 input.forEach(([id, connections]) => {
     // console.log(id, connections)
     for (let connectionId of connections) {
-        g.addEdges(id, connectionId)
+        graph.addEdges(id, connectionId)
     }
 })
 
@@ -77,7 +35,7 @@ let distancesMap = new Map<string, number>
 
 // the initial queue is the edges and outers
 uniqueIds.forEach(id => {
-    const len = g.getNumberOfEdges(id)
+    const len = graph.getNumberOfEdges(id)
     if (len === 2 || len === 3) {
         queue.push({
             id,
@@ -93,7 +51,7 @@ while (queue.length > 0) {
     // explore the vertexes
     const currentItem = queue[0]!
 
-    const vertexes = g.getEdgesOfVertex(currentItem.id)
+    const vertexes = graph.getEdgesOfNode(currentItem.id)
 
     // For every vertex
     for (let id of vertexes) {
@@ -119,16 +77,14 @@ let highestDist = -1;
 
 for (let [k, v] of distancesMap.entries()) {
     if (v >= highestDist) {
-        highestDist = v
         deepestLightId = k
     }
 }
 
-
-console.log('Middle Light ID: ', deepestLightId)
+console.log('Part 1: Middle Light ID: ', deepestLightId)
 
 // Part 2
-function findDistanceFrom(fromId: string, toId: string) {
+function findDistanceBetween(fromId: string, toId: string) {
     // console.log(fromId)
     queue = [{
         id: fromId,
@@ -144,7 +100,7 @@ function findDistanceFrom(fromId: string, toId: string) {
     while (queue.length > 0) {
         // explore the vertexes
         const currentItem = queue[0]!
-        const vertexes = g.getEdgesOfVertex(currentItem.id)
+        const vertexes = graph.getEdgesOfNode(currentItem.id)
         // For every vertex
         for (let id of vertexes) {
             // If not visited, then add to queue
@@ -247,25 +203,13 @@ function locateLight(id: string): {id: string, coords: [number, number]} | undef
         let distKeyReversed = `${id},${knownPointId}`
         let dist = -1;
 
-        if (Object.hasOwn(distanceCache, distKey)) {
-            dist = distanceCache[distKey]!
-        } else if (Object.hasOwn(distanceCache, distKeyReversed)) {
-            dist = distanceCache[distKeyReversed]!
-        } else {
-            dist = findDistanceFrom(id, knownPointId)
-            distanceCache[distKey] = dist
-            distanceCache[distKeyReversed] = dist
-        }
+        dist = distanceCache.get(distKey) || findDistanceBetween(id, knownPointId)
+        distanceCache.set(distKey, dist)
+        distanceCache.set(distKeyReversed, dist)
 
         let diamondCacheKey = `${dist},${x},${y}`
-        let diamondPerimeterCoords = []
-        if (diamondCache[diamondCacheKey]) {
-            diamondPerimeterCoords = diamondCache[diamondCacheKey]
-        } else {
-            diamondPerimeterCoords = generateDiamondPerimeterCoordinates(dist, [x, y])
-            diamondCache[diamondCacheKey] = diamondPerimeterCoords as [number, number][]
-        }
-
+        let diamondPerimeterCoords = diamondCache.get(diamondCacheKey) || generateDiamondPerimeterCoordinates(dist, [x,y])
+        diamondCache.set(diamondCacheKey, diamondPerimeterCoords)
         diamondPerimeters.push(diamondPerimeterCoords)
     }
 
@@ -292,8 +236,8 @@ const knownPoints: Record<string, [number, number]> = {
 }
 let knownPointsLength = 3
 let madeProgress = true
-let distanceCache: Record<string, number> = {}
-let diamondCache : Record<string, [number, number][]>= {}
+let distanceCache: Cache<number> = new Cache<number>()
+let diamondCache: Cache<[number, number][]> = new Cache<[number, number][]>()
 let targetId = '2026'
 
 // While 2026 is not found and there is progress defined as if there is new lights found
