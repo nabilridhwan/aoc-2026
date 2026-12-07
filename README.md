@@ -5,14 +5,18 @@ All solutions attempted in `TypeScript` because I love the pain and suffering of
 
 But also because I love TypeScript!!!
 
-One fine example is for Day 2 when the compiler is screaming at me that the array `pathScores` can't be indexed by `any`. Hence, I created a custom type:
+## Usage of AI as a learning tool
+I consulted AI while working on Advent of Code, primarily as a learning aid rather than a solution generator.
 
-```ts
-// "r" | "o" | "y" | "g" | "b" | "v"
-type PathScoreKey = keyof typeof pathScores
+The AI do not cross these boundaries:
+-   Telling me exactly how to solve the problem
+- Code out functions
+- Autocomplete code (i.e. GitHub Copilot). All AI-assisted autocompletion features have been disabled
 
-// Usage:
-const char: "r" | "o" | "y" | "g" | "b" | "v" = uniqueLetters[j] as PathScoreKey
-```
+It helped me in:
+- Understanding algorithms, mathematical concepts
+- Reviewing my reasoning and choices
+- Visualizing my approaches at scale
+- Analyzing time and space complexity
 
-So that the compiler can shut up. I also made it a point that all my solutions does not have any `undefined` type. It's all either defined clearly or inferred.
+The use of AI in this is to help me understand concepts that would bridge to help to solve AoC problems
