@@ -19,6 +19,11 @@
   },
   "homepage": "https://github.com/nabilridhwan/aoc-2026#readme",
   "devDependencies": {
+    "@types/gaussian-elimination": "^1.0.2",
     "@types/node": "^26.6.11"
+  },
+  "dependencies": {
+    "gaussian-elimination": "^1.0.2",
+    "rref": "^0.0.1"
   }
 }
