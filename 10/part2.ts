@@ -16,34 +16,27 @@ type Coordinate = [number, number]
 let startCoords: Coordinate[] = findCoordsOfChar('@')
 let endCoords: Coordinate[] = findCoordsOfChar('S')
 
-function findCoordsOfChar(targetChar: string): Coordinate[] | undefined {
-    // Find the startChar and endChar coords
-    // const coords = []
+function findCoordsOfChar(targetChar: string): Coordinate[] {
     for (const [y, line] of input.entries()) {
-        console.log(line.join(""), y)
-        const res: Coordinate[] = [...line.join("").matchAll(targetChar)].map(i => [i.index, y])
+        // console.log(line.join(""), y)
+        const res: Coordinate[] = [...line.join("").matchAll(new RegExp(targetChar, 'g'))].map(i => [i.index, y])
         if (res.length === 0) {
             continue;
         }
-        console.log(res)
+        // console.log(res)
         return res
-        // for (const [x, char] of line.entries()) {
-        //     if (char === targetChar) {
-        //         return [x, y]
-        //     }
-        // }
     }
+
+    return []
 }
 
 
 function getCharAt(x: number, y: number): string | undefined {
-    // console.log(y, height)
-    // console.log(x, width)
     if (y >= height || y < 0 || x >= width || x < 0) {
         return undefined;
     }
 
-    return input[y][x];
+    return input[y]![x];
 }
 
 // Queue is FIFO
@@ -62,14 +55,14 @@ let queue: QueueNode[] =
             coords: startCoords,
             prevCoords: Array(startCoords.length).fill(undefined),
             distance: 0,
-            mDist: Math.max(...startCoords.map((c, index) => calculateMDistance(c, endCoords[index]))),
-            fAmt: 0 + Math.max(...startCoords.map((c, index) => calculateMDistance(c, endCoords[index])))
+            mDist: Math.max(...startCoords.map((c, index) => calculateMDistance(c, endCoords[index]!))),
+            fAmt: 0 + Math.max(...startCoords.map((c, index) => calculateMDistance(c, endCoords[index]!)))
 
 
         }
     ]
 
-console.log(queue)
+// console.log(queue)
 
 // Traverse through queue
 // g(n) is exact distance from start (g)
@@ -94,14 +87,6 @@ function getLowestFnIndexForQueue(queue: QueueNode[]): number {
     return idx
 }
 
-function findItemInQueueFromCoords([targetX, targetY]: Coordinate) {
-    let item = queue.find(({coords: [x, y]}) => {
-        return x == targetX && y == targetY
-    })
-
-    return item
-}
-
 function calculateMazeDistances(shelter: Coordinate): Map<string, number> {
     const distances = new Map<string, number>()
     const queue: Coordinate[] = [shelter]
@@ -111,7 +96,7 @@ function calculateMazeDistances(shelter: Coordinate): Map<string, number> {
     let head = 0
 
     while (head < queue.length) {
-        const [x, y] = queue[head++]
+        const [x, y] = queue[head++]!
         const distance = distances.get(`${x},${y}`)!
 
         const neighbours: Coordinate[] = [
@@ -144,7 +129,7 @@ const distanceMaps = endCoords.map(
 function calculateHeuristic(coords: Coordinate[]): number {
     return Math.max(
         ...coords.map(([x, y], index) =>
-            distanceMaps[index].get(`${x},${y}`) ?? Infinity
+            distanceMaps[index]?.get(`${x},${y}`) ?? Infinity
         )
     )
 }
@@ -156,7 +141,11 @@ while (queue.length > 0) {
 
     let idx = getLowestFnIndexForQueue(queue)
 
-    const currentItem = queue[idx]
+    if(idx === -1){
+        throw "Can't find next item in queue";
+    }
+
+    const currentItem = queue[idx]!
     const {coords} = currentItem
 
 
@@ -184,26 +173,14 @@ while (queue.length > 0) {
     const isAllRobotAtShelter = currentItem?.coords.every(([x, y]) => getCharAt(x, y) === 'S')
 
     if (isAllRobotAtShelter) {
-        let currentCoords = currentItem
-        totalInstructions += currentCoords?.distance
+        totalInstructions += currentItem?.distance
         break;
-
-        // while (currentCoords?.prevCoords) {
-        //     let [x, y] = currentCoords?.prevCoords
-        //     path.push(currentCoords)
-        //
-        //     // Get item from discovered and extract the prevCoords and set it to currentCoords
-        //     const item = discovered.get(`${x},${y}`)
-        //     currentCoords = item
-        // }
-
     }
 
     for (let [x, y] of coords) {
 
 
         // Explore top bottom left right
-        const currentChar = getCharAt(x, y)
         const top = getCharAt(x, y - 1)
         const bottom = getCharAt(x, y + 1)
         const left = getCharAt(x - 1, y)
@@ -211,21 +188,10 @@ while (queue.length > 0) {
 
 
         if (!top || top == '#') {
-            // collect original coordinates
             upCoords.push([x, y])
         } else {
             const [topX, topY] = [x, y - 1]
             upCoords.push([topX, topY])
-            // const mDist = Math.abs(topX - endX) + Math.abs(topY - endY);
-            // mDistCollection.push({
-            //     botNumber: currentItem?.botNumber,
-            //     coords: [x, y - 1],
-            //     prevCoords: currentItem?.coords,
-            //     mDist,
-            //     distance: currentItem.distance + 1,
-            //     fAmt: mDist + currentItem.distance + 1
-            // })
-            // console.log('top mDist: ', mDist)
         }
 
         if (!bottom || bottom == '#') {
@@ -246,15 +212,8 @@ while (queue.length > 0) {
             rightCoords.push([x + 1, y])
 
         }
-
-        // mDistCollection.forEach(item => {
-        //     // Only push undiscovered items
-        //     if (!discovered.has(`${item.coords[0]},${item.coords[1]}`)) {
-        //         queue.push(item)
-        //     }
-        // })
-
     }
+
     // push new queueNodes
     let up: QueueNode = {
         coords: upCoords,
@@ -312,21 +271,6 @@ while (queue.length > 0) {
         queue.push(left)
     }
 
-
-    //
-    //     // Only push undiscovered items
-    //     if (!discovered.has(`${item.coords[0]},${item.coords[1]}`)) {
-    //         queue.push(item)
-    //     }
-    // })
-
-    console.log({
-        queued: queue.length,
-        discovered: discovered.size,
-        g: currentItem.distance,
-        h: currentItem.mDist,
-        f: currentItem.fAmt
-    })
 
     // Dequeue current item from queue
     queue.splice(idx, 1)

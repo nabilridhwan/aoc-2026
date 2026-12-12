@@ -6,50 +6,40 @@ let input: Array<string[]> = fs.readFileSync('input.txt', 'utf8')
     .split("\n")
     .map(s => s.split(''))
 
-// console.log(input)
 const width = input[0]!.length;
 const height = input.length
 
 // Represents x and y coordinates
 type Coordinate = [number, number]
-
 let startCoords: Coordinate[] = findCoordsOfChar('@')
 let endCoords: Coordinate[] = findCoordsOfChar('S')
 
-function findCoordsOfChar(targetChar: string): Coordinate[] | undefined {
-    // Find the startChar and endChar coords
-    // const coords = []
+function findCoordsOfChar(targetChar: string): Coordinate[] {
     for (const [y, line] of input.entries()) {
         console.log(line.join(""), y)
-        const res: Coordinate[] = [...line.join("").matchAll(targetChar)].map(i => [i.index, y])
+        const res: Coordinate[] = [...line.join("").matchAll(new RegExp(targetChar, 'g'))].map(i => [i.index, y])
         if (res.length === 0) {
             continue;
         }
         console.log(res)
         return res
-        // for (const [x, char] of line.entries()) {
-        //     if (char === targetChar) {
-        //         return [x, y]
-        //     }
-        // }
     }
+    return []
 }
 
 
 function getCharAt(x: number, y: number): string | undefined {
-    // console.log(y, height)
-    // console.log(x, width)
     if (y >= height || y < 0 || x >= width || x < 0) {
         return undefined;
     }
 
-    return input[y][x];
+    return input[y]![x];
 }
 
 // Queue is FIFO
 interface QueueNode {
     botNumber: number;
-    prevCoords: Coordinate
+    prevCoords: Coordinate | undefined
     coords: Coordinate,
     distance: number,
     mDist: number;
@@ -61,12 +51,10 @@ let queue: QueueNode[] = startCoords.map(((coords, index) => ({
     coords,
     prevCoords: undefined,
     distance: 0,
-    mDist: calculateMDistance(coords, endCoords[index]),
-    fAmt: 0 + calculateMDistance(coords, endCoords[index])
+    mDist: calculateMDistance(coords, endCoords[index]!),
+    fAmt: 0 + calculateMDistance(coords, endCoords[index]!)
 })))
 
-
-console.log(queue)
 
 // Traverse through queue
 // g(n) is exact distance from start (g)
@@ -106,13 +94,17 @@ while (queue.length > 0) {
 
     let idx = getLowestFnIndexForQueue(queue)
 
-    const currentItem = queue[idx]
+    if (idx == -1) {
+        throw new Error("Can't find next item for queue")
+    }
+
+    const currentItem = queue[idx]!
     const {coords: [x, y]} = currentItem
 
     if (discovered.has(`${x},${y}`)) {
         // if g(n) is lower, overwrite
         const item = discovered.get(`${x},${y}`)
-        if (currentItem?.distance < item?.distance) {
+        if (currentItem?.distance < (item?.distance || 0)) {
             discovered.set(`${x},${y}`, currentItem)
         }
     } else {
@@ -139,12 +131,14 @@ while (queue.length > 0) {
 
             // Get item from discovered and extract the prevCoords and set it to currentCoords
             const item = discovered.get(`${x},${y}`)
-            currentCoords = item
+            if (item) {
+                currentCoords = item
+            }
         }
 
     }
 
-    const [endX, endY] = endCoords[currentItem?.botNumber]
+    const [endX, endY] = endCoords[currentItem.botNumber]!
 
     const mDistCollection: QueueNode[] = []
 
